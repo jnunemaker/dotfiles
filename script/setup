@@ -104,6 +104,15 @@ skip_cask_if_app_exists() {
   fi
 }
 
+skip_cask_if_command_exists() {
+  local cask="$1"
+  local command_name="$2"
+
+  if command -v "$command_name" &>/dev/null && ! brew_has_cask "$cask"; then
+    cask_skips+=("$cask")
+  fi
+}
+
 skip_brew_if_command_exists "node" "node"
 skip_brew_if_command_exists "mongodb-community@8.0" "mongod"
 
@@ -113,6 +122,8 @@ if brew_has_cask redis-stack-server && command -v redis-server &>/dev/null; then
   brew_skips+=("redis")
 fi
 
+skip_cask_if_app_exists "antigravity" "Antigravity.app"
+skip_cask_if_command_exists "antigravity-cli" "agy"
 skip_cask_if_app_exists "arc" "Arc.app"
 skip_cask_if_app_exists "chatgpt" "ChatGPT.app"
 skip_cask_if_app_exists "claude" "Claude.app"

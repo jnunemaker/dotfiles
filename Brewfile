@@ -19,6 +19,9 @@ brew "jq"
 brew "linode-cli"
 brew "node"
 brew "todoist-cli"
+# Google Antigravity: the desktop agent app and its `agy` CLI.
+cask "antigravity"
+cask "antigravity-cli"
 cask "arc"
 cask "chatgpt"
 # Claude desktop app; Claude Code uses its official installer in script/setup.
