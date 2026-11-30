@@ -22,7 +22,7 @@ If this conversation has no work in it yet, look at my open PRs in this repo (`g
 
 ## 2. Pick the one next step
 
-My usual path is: build, `nunebot-review`, `nunebot-pr`, CI and review, `nunebot-land`, roll out any flag. Find the first thing on that path that isn't done, or the next step of whatever else we're doing, like a manual setup I'm walking through. When everything's done, the next step is archiving this session.
+My usual path is: build, `nunebot-review`, `nunebot-pr` (`nunebot-shepherd` runs both), CI and review, `nunebot-land`, roll out any flag. Find the first thing on that path that isn't done, or the next step of whatever else we're doing, like a manual setup I'm walking through. When everything's done, the next step is archiving this session.
 
 When the next step is merging, check it's really ready: mergeable, CI green, no unresolved review threads, no unchecked `## John: before merge` items, every commit reviewed or named as unreviewed, and a PR body that covers every commit. An out-of-date body is a blocker, fixed by rerunning `/nunebot-pr`.
 

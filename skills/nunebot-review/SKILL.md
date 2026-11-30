@@ -1,6 +1,6 @@
 ---
 name: nunebot-review
-description: Run my full review loop on the current branch (simplify, QA, cross-model review of the change then only its fixes, performance and compatibility, proof). Use only when I name it. Pass "unattended" when nobody is watching.
+description: Run my full review loop on the current branch (simplify, QA, cross-model review of the change then only its fixes, performance and compatibility, proof). Use only when I name it. Pass "light" to skip QA and most proof and do a quick security pass, and "unattended" when nobody is watching.
 ---
 
 # nunebot-review
@@ -10,6 +10,8 @@ Take the change on the current branch from written to proven, and leave a ledger
 This is a checklist. A nested skill returning does not end your turn: when one finishes, even with its own report or status block, go straight to the next step. You are done only after step 9.
 
 If the arguments include `unattended`, nobody is watching. When a skill stops to ask a question, take its recommended option and record the choice in the ledger. Otherwise ask me.
+
+If the arguments include `light`, skip QA (step 3), make security a quick pass (step 7), and in step 8 run only the focused tests and lint.
 
 Never run `git stash` (it's shared across worktrees), and never touch the default branch. The repo's `AGENTS.md` or `CLAUDE.md` wins over anything here.
 
@@ -67,6 +69,7 @@ Review the branch's diff for security problems: auth and permission checks, inje
 
 - **In Claude Code:** the `security-review` skill.
 - **In Codex:** the `security-audit` skill, asked for a focused review of `git diff origin/<base>...HEAD` only, not a full audit.
+- **Light:** skip the skill. Read the diff yourself once against that list, and look only at code the diff touches.
 
 Decide on each finding as in step 4. A fix gets its own commit and a review as in step 5, using any rounds left. If none are left, the status is `GAVE_UP`. "No security findings" is a fine answer when it's true.
 
@@ -91,6 +94,7 @@ Write the ledger in this shape, leaving out anything that doesn't apply:
 
 ```markdown
 Status: DONE | GAVE_UP | BLOCKED
+Mode: full | light
 Branch: <branch>
 Base: <branch>
 Head: <sha>
@@ -121,6 +125,9 @@ Absolute path and alt text for each image.
 Only for GAVE_UP.
 
 ## Choices made unattended
+
+## Skipped
+Only for light: QA, the full security review (a quick pass ran instead), and proof beyond the focused tests and lint.
 
 ## Steps for John
 Anything only I can do before or after merge, such as a production check, a deploy step, or a setting.
