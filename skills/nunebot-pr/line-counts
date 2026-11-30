@@ -27,7 +27,7 @@ GENERATED = %r{
 MIGRATIONS = %r{(\A|/)db/([a-z_]+_)?migrate/|(\A|/)migrations?/}
 TESTS = %r{
   (\A|/)(spec|specs|test|tests|__tests__|__mocks__|e2e)/ | \Afeatures/ |
-  (_spec|_test|\.test|\.spec)\.[a-z]+\z | (\A|/)test_[^/]+\.py\z
+  (_spec|_test|\.test|\.spec)\.[a-z]+\z | (\A|/)test_[^/]+\.(py|js|ts)\z
 }x
 DOCS = %r{\.(md|mdx|markdown|rdoc|adoc|rst|txt)\z|\A(?!(app|src|lib)/)([^/]+/)*(docs?|guides)/|(\A|/)(LICENSE|CHANGELOG|README)[^/]*\z}i
 ASSETS = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|mov|webm|mp3|wav|woff2?|ttf|otf|eot|pdf)\z/i
@@ -42,7 +42,8 @@ CONFIG = %r{
 def kind(path, binary)
   return "generated" if path.match?(GENERATED)
   return "assets" if binary || path.match?(ASSETS)
-  return "migrations" if path.match?(MIGRATIONS)
+  # Generator templates (lib/generators/**/templates/) ship as library code, not app migrations.
+  return "migrations" if path.match?(MIGRATIONS) && !path.match?(%r{(\A|/)templates/})
   return "tests" if path.match?(TESTS)
   return "docs" if path.match?(DOCS)
   return "config" if path.match?(CONFIG)
