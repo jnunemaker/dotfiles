@@ -190,6 +190,17 @@ quietly "Installing Homebrew packages from the Brewfile" \
   HOMEBREW_BUNDLE_CASK_SKIP="${cask_skips[*]}" \
   brew bundle --no-upgrade --file="$PWD/Brewfile"
 
+# gh-signoff marks a commit's CI as passed after the tests run locally. Check
+# its folder directly, since `gh extension list` is slow. Installing needs a
+# GitHub sign-in, so skip with a note until `gh auth login` has run.
+if [ ! -d "${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-signoff" ]; then
+  if gh auth status &>/dev/null; then
+    quietly "Installing the gh-signoff extension" gh extension install basecamp/gh-signoff
+  else
+    echo "Skipping gh-signoff: run \`gh auth login\`, then script/setup again."
+  fi
+fi
+
 # Free ⌘Space for Tinycast by disabling Spotlight's shortcut (symbolic hotkey 64).
 # Applying shortcut changes takes a moment, so only do it when this changed one.
 symbolic_hotkeys_before=$(defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys 2>/dev/null || true)
