@@ -58,16 +58,22 @@ install_from_official_script "claude" "Claude Code" "https://claude.ai/install.s
 install_from_official_script "codex" "Codex" "https://chatgpt.com/codex/install.sh"
 install_from_official_script "t3" "T3 Code CLI" "https://t3.codes/install.sh"
 
-# Install Homebrew. Its installer asks for your password and confirmation, so it
-# runs visibly; it only runs on a Mac without Homebrew.
-if ! command -v brew &>/dev/null; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
+# Put an installed Homebrew on PATH first: a fresh shell may not have it yet,
+# and checking PATH alone would reinstall a Homebrew that's already there.
+load_brew() {
   if [ -x /opt/homebrew/bin/brew ]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
   elif [ -x /usr/local/bin/brew ]; then
     eval "$(/usr/local/bin/brew shellenv)"
   fi
+}
+load_brew
+
+# Install Homebrew. Its installer asks for your password and confirmation, so it
+# runs visibly; it only runs on a Mac without Homebrew.
+if ! command -v brew &>/dev/null; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  load_brew
 fi
 
 brew_skips=()
