@@ -33,6 +33,8 @@ Run `gh repo view --json visibility -q .visibility`. In a public repo, never des
 
 Push with `git push -u origin HEAD`. If the remote moved, fetch and rebase your branch, push again, and repeat the ledger checks from step 2. Use `--force-with-lease` only on a branch you created.
 
+A repo **signs off on the Mac** when its `config/ci.rb` runs `gh signoff`. Its GitHub CI only runs when started by hand, so `gh pr checks` shows nothing; the `signoff` commit status (`gh api repos/<owner>/<repo>/commits/<sha>/status --jq '.statuses[] | select(.context=="signoff") | .state'`) is its CI. In such a repo, run `bin/ci` after every push, so the pushed head commit is signed off; gh-signoff refuses uncommitted or unpushed work. If `bin/ci` can't run here (a cloud session, no Postgres), start `gh workflow run ci.yml --ref <branch>` instead. If `bin/ci` fails, fix it and push again, or report the failure as a John step.
+
 ## 5. Write the body
 
 Write it to a temporary file outside the repo, using these sections in this order. Keep it concise and leave out sections that don't apply. If the repo has a PR template, keep its required parts and use these sections for the rest.
@@ -78,4 +80,4 @@ Check for an existing PR with `gh pr view --json url,state`. Treat a closed or m
 
 ## 7. Report
 
-Give the PR URL and say whether it was created or updated. Don't wait on CI. Report any John steps.
+Give the PR URL and say whether it was created or updated. Don't wait on GitHub CI; say whether `bin/ci` signed off, in a repo that signs off on the Mac. Report any John steps.

@@ -78,7 +78,7 @@ Decide on each finding as in step 4. A fix gets its own commit and a review as i
 On the final branch, gather every one of these that applies. Keep the actual output, not a description of it.
 
 - **Failing, then passing:** a test that fails on the base branch and passes here, with both outputs.
-- **Focused tests:** run the tests for what changed and for what the change could break, such as its callers, shared code it touches, and the views or jobs that use it. Lint the changed files. Don't run the full suite locally; CI runs it, so say CI covers the rest.
+- **Focused tests:** run the tests for what changed and for what the change could break, such as its callers, shared code it touches, and the views or jobs that use it. Lint the changed files. Don't run the full suite here; CI runs it, so say CI covers the rest. In a repo whose `config/ci.rb` runs `gh signoff`, CI is `bin/ci` on the Mac, which `nunebot-pr` runs after pushing.
 - **Seen running:** run the app and exercise the change. For a gem or library, a script or console session.
 - **Screenshots, when a person would see the change:** views, CSS, copy, emails, and new UI states, including transient ones like loading. A before and after pair at the same viewport, cropped to the change, about 4 images at most. Save them to `.nunebot/proof/` and never commit them. Skip them where another proof is stronger: text diffs for machine-readable output, curl output for status codes and auth, a byte-identical render diff for refactors, a terminal transcript for CLI and backend work.
 - **Proven unused:** for removals, the searches and signals showing nothing references the code, plus the line count removed.
