@@ -1,5 +1,9 @@
 [
   {
+    "key": "mod+alt+e",
+    "command": "rightPanel.toggleMaximized"
+  },
+  {
     "key": "mod+shift+d",
     "command": "composer.dictation",
     "when": "!terminalFocus"

@@ -9,10 +9,19 @@
   },
   "defaultRuntimeMode": "auto",
   "projectSettingsFolded": true,
-  "addProjectBaseDirectory": "~/github",
+  "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
   "sidebarAutoSettleAfterDays": null,
+  "idleCompaction": "onReturn",
   "sidebarAutoSettleOnMerge": false,
   "defaultThreadEnvMode": "worktree",
+  "addProjectBaseDirectory": "~/github",
   "branchNamePrefix": "nunes",
-  "idleCompaction": "onReturn"
+  "providerInstances": {
+    "antigravity": {
+      "driver": "antigravity",
+      "displayName": "Antigravity",
+      "enabled": true
+    }
+  }
 }
