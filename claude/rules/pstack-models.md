@@ -8,6 +8,6 @@ perf-issue: inherit-parent
 hillclimb: inherit-parent
 judgment and prose: opus xhigh
 arena runners: opus high, inherit-parent
-arena cross-judge pool: opus high, inherit-parent
+arena cross-judge pool: gemini-4-neon-xhigh, codex
 swarm workers: inherit-parent
-interrogate reviewers: opus high, inherit-parent
+interrogate reviewers: opus high, gemini-4-neon-xhigh, codex
