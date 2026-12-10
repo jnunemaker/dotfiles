@@ -677,6 +677,9 @@ symlink_config "$PWD/nurb/config.toml" "$HOME/.config/nurb/config.toml" "nurb-co
 symlink_config "$PWD/claude/rules/pstack-models.md" "$HOME/.claude/rules/pstack-models.md" "claude-rules-pstack-models.md"
 # Runs pstack's Neon and Codex review seats through the agy and codex CLIs.
 symlink_config "$PWD/claude/rules/pstack-external-seats.md" "$HOME/.claude/rules/pstack-external-seats.md" "claude-rules-pstack-external-seats.md"
+# Claude Code user settings: permissions, hooks, plugins and model. No secrets
+# live here; MCP sign-ins are OAuth and kept elsewhere.
+symlink_config "$PWD/claude/settings.json" "$HOME/.claude/settings.json" "claude-settings.json"
 
 # Link my own skills into Claude Code and Codex.
 for skill_dir in "$PWD"/skills/nunebot-*/; do

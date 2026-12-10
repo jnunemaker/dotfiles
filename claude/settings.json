@@ -1,0 +1,277 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Read(**)",
+      "Grep",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(file:*)",
+      "Bash(which:*)",
+      "Bash(tree:*)",
+      "Bash(diff:*)",
+      "Bash(du:*)",
+      "Bash(pwd:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git branch:*)",
+      "Bash(git show:*)",
+      "Bash(git blame:*)",
+      "Bash(bin/rails routes:*)",
+      "Bash(bin/rails about:*)",
+      "Bash(bin/rails middleware:*)",
+      "Bash(bin/rails initializers:*)",
+      "Bash(bin/rails stats:*)",
+      "Bash(bin/rails notes:*)",
+      "Bash(bin/rails zeitwerk:check:*)",
+      "Bash(bin/rails db:version:*)",
+      "Bash(bin/rails db:migrate:status:*)",
+      "Bash(bundle show:*)",
+      "Bash(bundle list:*)",
+      "Bash(bundle info:*)",
+      "Bash(bundle outdated:*)",
+      "WebFetch(domain:ghostty.org)",
+      "Bash(xargs stat:*)",
+      "Bash(xargs:*)",
+      "Bash(while read f)",
+      "Bash(done)",
+      "Bash(while IFS= read -r f)",
+      "Bash(do stat -f '%m %N' \"$f\")",
+      "Bash(/bin/bash:*)",
+      "Bash(mkdir:*)",
+      "Bash(~/claude-work-logs/.last-logged)",
+      "Bash(do stat -f \"%m %N\" \"$f\")",
+      "Bash(while read ts file)",
+      "Bash(do if [ $ts -gt 1767647574 ])",
+      "Bash(then echo $file fi done fi done)",
+      "Bash(npm pack:*)",
+      "Bash(npm show:*)",
+      "Bash(python3:*)",
+      "Bash(gh api:*)",
+      "Bash(~/bin/dev-log:*)",
+      "Bash(gh search:*)",
+      "Bash(echo:*)",
+      "Bash(jq:*)",
+      "mcp__todoist__find-tasks",
+      "mcp__todoist__find-tasks-by-date",
+      "mcp__todoist__find-completed-tasks",
+      "mcp__todoist__find-projects",
+      "mcp__todoist__find-sections",
+      "mcp__todoist__find-comments",
+      "mcp__todoist__find-project-collaborators",
+      "mcp__todoist__find-activity",
+      "mcp__todoist__get-overview",
+      "mcp__todoist__fetch-object",
+      "mcp__todoist__user-info",
+      "mcp__todoist__list-workspaces",
+      "mcp__todoist__search",
+      "mcp__todoist__fetch"
+    ],
+    "deny": [],
+    "ask": [],
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/Users/johnnunemaker/github",
+      "/Users/johnnunemaker/.claude-worktrees"
+    ]
+  },
+  "model": "opus[1m]",
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '\\a'"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/johnnunemaker/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook",
+            "timeout": 5
+          }
+        ],
+        "_gstack_source": "gstack-timeline-stop"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "(AskUserQuestion|mcp__.*__AskUserQuestion)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/johnnunemaker/.claude/skills/gstack/hosts/claude/hooks/question-log-hook",
+            "timeout": 5
+          }
+        ],
+        "_gstack_source": "plan-tune-cathedral"
+      },
+      {
+        "matcher": "(AskUserQuestion|mcp__.*__AskUserQuestion)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/johnnunemaker/.claude/skills/gstack/hosts/claude/hooks/auq-error-fallback-hook",
+            "timeout": 5
+          }
+        ],
+        "_gstack_source": "auq-error-fallback"
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/Users/johnnunemaker/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "(AskUserQuestion|mcp__.*__AskUserQuestion)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/johnnunemaker/.claude/skills/gstack/hosts/claude/hooks/question-preference-hook",
+            "timeout": 5
+          }
+        ],
+        "_gstack_source": "plan-tune-cathedral"
+      },
+      {
+        "_gstack_source": "gstack-destructive-guard",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/johnnunemaker/.claude/skills/gstack/hosts/claude/hooks/destructive-guard-hook",
+            "timeout": 10
+          }
+        ],
+        "matcher": "Bash|PowerShell"
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "commit-commands@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": false,
+    "slack@claude-plugins-official": false,
+    "playwright@claude-plugins-official": false,
+    "rails-simplifier@maquina": false,
+    "rails-upgrade-assistant@maquina": false,
+    "hookify@claude-plugins-official": true,
+    "cloudflare@claude-plugins-official": true,
+    "planetscale@claude-plugins-official": true,
+    "pstack@cursor-plugins": true,
+    "mattpocock-skills@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
+      }
+    }
+  },
+  "outputStyle": "Concise",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "voiceEnabled": true,
+  "feedbackSurveyState": {
+    "lastShownTime": 1754063885094
+  }
+}
