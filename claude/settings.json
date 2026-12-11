@@ -37,23 +37,9 @@
       "Bash(bundle list:*)",
       "Bash(bundle info:*)",
       "Bash(bundle outdated:*)",
-      "WebFetch(domain:ghostty.org)",
-      "Bash(xargs stat:*)",
-      "Bash(xargs:*)",
-      "Bash(while read f)",
-      "Bash(done)",
-      "Bash(while IFS= read -r f)",
-      "Bash(do stat -f '%m %N' \"$f\")",
-      "Bash(/bin/bash:*)",
       "Bash(mkdir:*)",
-      "Bash(~/claude-work-logs/.last-logged)",
-      "Bash(do stat -f \"%m %N\" \"$f\")",
-      "Bash(while read ts file)",
-      "Bash(do if [ $ts -gt 1767647574 ])",
-      "Bash(then echo $file fi done fi done)",
       "Bash(npm pack:*)",
       "Bash(npm show:*)",
-      "Bash(python3:*)",
       "Bash(gh api:*)",
       "Bash(~/bin/dev-log:*)",
       "Bash(gh search:*)",
@@ -195,6 +181,15 @@
             "type": "command",
             "command": "bash '/Users/johnnunemaker/.claude/hooks/herdr-agent-state.sh' session",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
