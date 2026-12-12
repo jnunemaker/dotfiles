@@ -1,6 +1,6 @@
 {
   "notificationMode": "off",
-  "inAppNotificationsEnabled": true,
+  "inAppNotificationsEnabled": false,
   "diffColorScheme": "red-green",
   "chatWidth": "comfortable",
   "htmlPreviewWidth": "chat",
