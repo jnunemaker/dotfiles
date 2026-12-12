@@ -578,6 +578,11 @@ if [ "$("$gstack_dir/bin/gstack-config" get skill_packs 2>/dev/null)" != "full" 
   quietly_sh "Installing all gstack skill packs" "cd '$gstack_dir' && ./setup --pack full"
 fi
 
+# Don't let gstack upgrade itself silently; its new-version notices stay on.
+if [ "$("$gstack_dir/bin/gstack-config" get auto_upgrade 2>/dev/null)" != "false" ]; then
+  "$gstack_dir/bin/gstack-config" set auto_upgrade false >/dev/null
+fi
+
 # gstack's setup only covers Claude Code unless told otherwise. Check for what
 # nunebot-review uses, so an install that failed partway gets retried.
 if [ ! -x "$HOME/.codex/skills/gstack/bin/gstack-claude-code" ] ||
