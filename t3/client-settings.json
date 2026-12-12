@@ -63,7 +63,28 @@
   "threadDetailsUsageEnabled": false,
   "threadDetailsItems": {},
   "threadDetailsOrder": [],
-  "sidebarRowLayout": {},
+  "sidebarRowLayout": {
+    "top": [
+      "projectName",
+      "title:truncate",
+      "time"
+    ],
+    "middle": [],
+    "bottom": [
+      "spacer"
+    ],
+    "hidden": [
+      "environment:wide",
+      "terminals",
+      "projectIcon",
+      "branch:wide",
+      "issues",
+      "agents",
+      "pullRequest",
+      "subagents"
+    ],
+    "keep": []
+  },
   "sidebarWorkingShelfEnabled": false,
   "sidebarProjectGroupingMode": "separate",
   "sidebarProjectGroupingOverrides": {},
@@ -71,8 +92,57 @@
   "sidebarThreadSortOrder": "updated_at",
   "timestampFormat": "locale",
   "voiceMicrophone": "",
-  "voiceMicrophones": [],
+  "voiceMicrophones": [
+    {
+      "kind": "default"
+    },
+    {
+      "kind": "device",
+      "deviceId": "aa08dbe8b5ebf35593d16707929ef4b63fe372fae827aa86d47978e168e4eaa8",
+      "label": "Bose QuietComfort 35 (Bluetooth)"
+    },
+    {
+      "kind": "device",
+      "deviceId": "6624147c1973e4719a88bf26e102431464af1e6bd91dfe30d4422d7b55839199",
+      "label": "Hobo (4) Microphone"
+    },
+    {
+      "kind": "device",
+      "deviceId": "cc3fa1acfd8cbfb4e9db55812e28f09eae3c52b23c514983f837c7b33d268952",
+      "label": "BenQ GW2790QT (0bda:4c7c)"
+    },
+    {
+      "kind": "device",
+      "deviceId": "4e6139653f8751e4b0a557e90f069d0f06823a2c5f1b767be5634f7e1b2c8872",
+      "label": "Razer Kiyo Pro (1532:0e05)"
+    },
+    {
+      "kind": "device",
+      "deviceId": "833e2ac507cd9dd564bd0c7e0f574379dc77dc0455fea1340f5ce1ce08c74e10",
+      "label": "Shure MV7+ (14ed:1019)"
+    },
+    {
+      "kind": "device",
+      "deviceId": "e55c467e8c0a971664d6f17baa378767dc75b6d285d1869218d64ddaac2cc773",
+      "label": "MacBook Pro Microphone (Built-in)"
+    },
+    {
+      "kind": "device",
+      "deviceId": "536be003832e645a26397754632f6005e51dbf625acb63c385ca9b450f0e16ad",
+      "label": "Microsoft Teams Audio Device (Virtual)"
+    }
+  ],
   "voiceShortcutMode": "auto",
+  "readAloud": {
+    "provider": "off",
+    "environmentId": null,
+    "model": "",
+    "voice": "",
+    "speed": 1,
+    "language": "auto",
+    "skipCodeBlocks": true,
+    "backgroundPlayback": true
+  },
   "speechLanguage": "auto",
   "speechTranslateToEnglish": false,
   "speechCustomWords": [],
