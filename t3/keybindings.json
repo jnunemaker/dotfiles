@@ -1,5 +1,10 @@
 [
   {
+    "key": "escape",
+    "command": "thread.stop",
+    "when": "!terminalFocus && !previewFocus && (!editableFocus || (composerFocus && composerEmpty))"
+  },
+  {
     "key": "mod+enter",
     "command": "composer.sendAndNextThread",
     "when": "composerFocus && !draftThreadRoute && !turnRunning"
