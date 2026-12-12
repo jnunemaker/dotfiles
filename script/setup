@@ -565,11 +565,17 @@ if [ ! -e "$gstack_dir" ]; then
   mkdir -p "$HOME/.claude/skills"
   quietly "Cloning gstack" \
     git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git "$gstack_dir"
-  quietly_sh "Setting up gstack" "cd '$gstack_dir' && ./setup"
+  quietly_sh "Setting up gstack" "cd '$gstack_dir' && ./setup --pack full"
 elif [ ! -d "$gstack_dir/.git" ]; then
   trap - ERR
   echo "✗ $gstack_dir exists but is not a Git checkout; cannot install gstack" >&2
   exit 1
+fi
+
+# gstack links only its Core-10 skills by default. Install every pack so
+# /codex, /browse, /retro and the rest stay available.
+if [ "$("$gstack_dir/bin/gstack-config" get skill_packs 2>/dev/null)" != "full" ]; then
+  quietly_sh "Installing all gstack skill packs" "cd '$gstack_dir' && ./setup --pack full"
 fi
 
 # gstack's setup only covers Claude Code unless told otherwise. Check for what

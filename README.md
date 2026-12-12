@@ -38,7 +38,8 @@ does not have a suitable first-party, user-local installer. Apps still require
 their normal first-run sign-in and macOS permission prompts.
 
 Gstack is installed from its official Git repository after its Homebrew
-dependencies are available.
+dependencies are available, with every skill pack (`./setup --pack full`)
+rather than gstack's Core-10 default.
 
 Setup also clones Cloudflare's
 [security-audit skill](https://github.com/cloudflare/security-audit-skill) to
