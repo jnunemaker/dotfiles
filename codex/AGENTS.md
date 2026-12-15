@@ -33,6 +33,12 @@ All my relevant projects are stored in ~/github. If I mention a project and you 
 - Don't use bang methods unless there is a less destructive version.
 - Don't use unless with && or || as it gets to complex. Use if instead. unless with one check is fine.
 
+## Comments
+- Default to no comments. Don't narrate what code does, label sections, restate names, or explain what changed—that belongs in git commits, not the file.
+- If code feels like it needs a comment, rename or simplify it first.
+- Only keep or write a comment for a non-obvious "why" that future readers would otherwise break (e.g. an upstream bug workaround, a subtle ordering/locking invariant, or a tool directive like `rubocop:disable` / `frozen_string_literal`).
+- Delete commented-out code, stale comments, and narration comments in code you touch. Leave unrelated files alone during feature work.
+
 ## Secret-safe command output
 
 Treat all command output as content sent to the model and retained in task logs.
