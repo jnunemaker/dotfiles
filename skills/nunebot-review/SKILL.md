@@ -60,7 +60,13 @@ If the third review still has legitimate findings, stop. Commit nothing else, re
 
 Answer both from the final code, for someone who hasn't read it:
 
-- **Performance:** what does this cost at runtime (queries, requests, hot paths, memory, job load)? Give before and after numbers for any claim that something got faster or cheaper. "No runtime impact" is a fine answer when it's true.
+- **Performance: fewer and faster.** Count the work the change adds or removes on every path it touches, then time what's left.
+  - **Count network calls** per request, job or command: SQL queries, Redis commands, HTTP and vendor API calls, cache reads. Give before and after counts from the log or a query counter, not an estimate. More calls on a hot path is a finding.
+  - **Never query the same thing twice:** N+1s, a `count` followed by loading the same rows (load once and use `size`), or reloading records already in memory.
+  - **Limit everything:** every new `SELECT`, `UPDATE`, `DELETE`, loop over user data, queue and outbound call needs a bound: a `LIMIT` or pagination, batches for writes, a timeout. An unbounded one is a finding even when today's data is small.
+  - **Indexes fit the queries:** every new `WHERE` and `ORDER BY` is served by an index, composite in query order or partial when it filters a constant. Check with `EXPLAIN` when the table is big. A new index costs every write, so say why it's worth it.
+  - **Name the worst case, not the average:** the biggest account, the last page, the largest payload. Say how the cost grows with data.
+  - **Measure claims:** anything that claims to be faster or cheaper needs before and after numbers, using `benchmark-ips` for library code. "No runtime impact" is a fine answer when it's true.
 - **Compatibility:** is it mostly additive, checking more without breaking anything existing and legitimate? Name who or what could break, including stored data and API callers.
 
 ## 7. Security
