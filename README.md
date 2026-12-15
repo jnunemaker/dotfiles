@@ -39,22 +39,26 @@ their normal first-run sign-in and macOS permission prompts.
 
 Gstack is installed from its official Git repository after its Homebrew
 dependencies are available, with every skill pack (`./setup --pack full`)
-rather than gstack's Core-10 default.
+rather than gstack's Core-10 default, for Claude Code, Codex, and Antigravity
+(Neon / `agy`). Its Antigravity skills are also linked into
+`~/.gemini/config/skills` so both `agy` and T3 Code pick them up.
 
 Setup also clones Cloudflare's
 [security-audit skill](https://github.com/cloudflare/security-audit-skill) to
-`~/.local/share/security-audit-skill` and links it into both Claude Code and
-Codex. Ask either agent to "security audit this codebase" to run it; reports go
-to `~/security-audit-skill/<repo>/run-N`. Run `git pull` in the clone to update.
+`~/.local/share/security-audit-skill` and links it into Claude Code, Codex, and
+Antigravity. Ask any of them to "security audit this codebase" to run it;
+reports go to `~/security-audit-skill/<repo>/run-N`. Run `git pull` in the
+clone to update.
 
 Setup also clones Jason Cohen's [asb skills](https://skills.asmartbear.com)
 (positioning, ideal customer, customer interviews, pricing) to
 `~/.local/share/asb-skills`, pulls updates on each run, and links every
-`asb-*` skill into both Claude Code (`~/.claude/skills`) and Codex
-(`~/.agents/skills`).
+`asb-*` skill into Claude Code (`~/.claude/skills`), Codex (`~/.agents/skills`),
+and Antigravity (`~/.gemini/config/skills`).
 
-My own skills live in `skills/`, and setup links them into both Claude Code
-(`~/.claude/skills`) and Codex (`~/.agents/skills`):
+My own skills live in `skills/`, and setup links them into Claude Code
+(`~/.claude/skills`), Codex (`~/.agents/skills`), and Antigravity
+(`~/.gemini/config/skills`):
 
 - `nunebot-review` runs simplify, QA, a review by the other model, up to three
   rounds of reviewing only the fixes, then performance, compatibility, security,
@@ -71,7 +75,8 @@ My own skills live in `skills/`, and setup links them into both Claude Code
   deploy, checks production, and cleans up the branch.
 - `nunebot-run` runs one Nunebot pass from `nunebot/PROMPT.md` in my brain repo,
   optionally limited to some repos or a different PR cap.
-- `simplify` is linked into Codex only, because Claude Code has it built in.
+- `simplify` is linked into Codex and Antigravity only, because Claude Code has
+  it built in.
 
 So these skills can commit, push, and check deploys from Codex without asking,
 setup merges `codex/config.toml` and the `work` permission profile in
@@ -84,17 +89,23 @@ and rerun setup.
 
 Setup installs the Cloudflare and PlanetScale Claude Code plugins, which bring
 their hosted MCP servers, and adds the same Cloudflare and PlanetScale MCP
-servers to Codex. It also installs the pstack Claude Code plugin from Cursor's
-marketplace, which has no Codex version, and links its per-role model choices
-from `claude/rules/pstack-models.md` into `~/.claude/rules/`. It also installs
-Matt Pocock's skills as a plugin in both Claude Code and Codex. Setup also
-adds the hosted Honeybadger, Help Scout (read-only), and Flare MCP servers to both
-Claude Code and Codex. Each signs
-in with OAuth the first time it is used. A Honeybadger sign-in grants a single
-account and all its projects, so there is one server per account:
-`honeybadger-boxout` (Box Out Sports), `honeybadger-nunes` (Nunes), and
-`honeybadger-verygood` (Very Good Software). Pick the matching account when each
-one signs in.
+servers to Codex and Antigravity (`~/.gemini/config/mcp_config.json`, which T3
+Code also symlinks into its Antigravity provider). It also installs the pstack
+Claude Code plugin from Cursor's marketplace, which has no Codex or Antigravity
+version, and links its per-role model choices from
+`claude/rules/pstack-models.md` into `~/.claude/rules/`. It also installs Matt
+Pocock's skills as a plugin in Claude Code and Codex, and clones
+`mattpocock/skills` to `~/.local/share/mattpocock-skills` to link its published
+skills into Antigravity (`~/.gemini/config/skills`). Marketing skills are
+linked into Codex (`~/.agents/skills`) and Antigravity
+(`~/.gemini/config/skills`), and the `workspace` skill is linked into
+`~/.gemini/config/skills` as well. Setup also
+adds the hosted Honeybadger, Help Scout (read-only), Userlist, and Flare MCP
+servers to Claude Code, Codex, and Antigravity. Each signs in with OAuth the
+first time it is used. A Honeybadger sign-in grants a single account and all
+its projects, so there is one server per account: `honeybadger-boxout` (Box Out
+Sports), `honeybadger-nunes` (Nunes), and `honeybadger-verygood` (Very Good
+Software). Pick the matching account when each one signs in.
 
 The hosted Jelly (`jelly`), Fireside (`fireside`), Crisp (`crisp`), Box Out
 (`boxout`), and Flipper Cloud (`flipper-cloud`) MCP servers have no OAuth and take an API token instead (in Jelly,
@@ -108,15 +119,16 @@ assistant). Setup reads each from that Mac's login Keychain
 `CRISP_MCP_TOKEN`, `BOXOUT_API_KEY`, or `FLIPPER_CLOUD_API_KEY`, then asks when
 run in a terminal, and saves it to the
 Keychain. With no token it skips that server with a note instead of waiting, so
-setup never hangs on it. Setup then gives it to Claude Code and Codex as a bearer
-header in their local configs, never in this repo. To change a token, delete the
-Keychain item and the server from both tools, then rerun setup.
+setup never hangs on it. Setup then gives it to Claude Code, Codex, and
+Antigravity as a bearer header in their local configs, never in this repo. To
+change a token, delete the Keychain item and the server from each tool, then
+rerun setup.
 
 The hosted Ahrefs MCP server (`ahrefs`) signs in with OAuth in Claude Code (run
 `/mcp` and pick your Ahrefs workspace the first time). Codex refuses Ahrefs'
-OAuth sign-in, so Codex uses an Ahrefs MCP key instead (an MCP key, not an API
-v3 key). Setup handles it like the Jelly and Fireside tokens, using the Keychain
-item `ahrefs-mcp-key` or `AHREFS_MCP_KEY`.
+OAuth sign-in, so Codex and Antigravity use an Ahrefs MCP key instead (an MCP
+key, not an API v3 key). Setup handles it like the Jelly and Fireside tokens,
+using the Keychain item `ahrefs-mcp-key` or `AHREFS_MCP_KEY`.
 
 Setup adds `john_fireside` (the default) and `jnunemaker` profiles to
 `~/.config/linode-cli`, each with a personal access token from

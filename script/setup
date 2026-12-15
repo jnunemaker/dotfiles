@@ -302,15 +302,35 @@ if ! grep -q '^\[plugins\."mattpocock-skills@mattpocock"\]' "$HOME/.codex/config
     codex plugin add mattpocock-skills@mattpocock
 fi
 
-# Codex can't use Claude Code plugins, so add Cloudflare's and PlanetScale's MCP
-# servers directly. Adding each opens its OAuth sign-in in the browser, so it
-# runs visibly.
+# Antigravity (Neon / agy) stores global MCP servers in
+# ~/.gemini/config/mcp_config.json, which T3 Code also symlinks into its
+# Antigravity provider config. Read it directly with jq rather than invoking
+# `agy mcp list` on every check.
+agy_mcp_config="$HOME/.gemini/config/mcp_config.json"
+
+agy_has_mcp() {
+  jq -e --arg name "$1" '.mcpServers | has($name)' "$agy_mcp_config" &>/dev/null
+}
+
+# Codex and Antigravity can't use Claude Code plugins, so add Cloudflare's and
+# PlanetScale's MCP servers directly. Codex opens its OAuth sign-in in the
+# browser immediately, so it runs visibly; Antigravity signs in on first use.
 if ! codex mcp get cloudflare &>/dev/null; then
   codex mcp add cloudflare --url https://mcp.cloudflare.com/mcp
 fi
 
+if ! agy_has_mcp cloudflare; then
+  quietly "Adding Cloudflare MCP server to Antigravity" \
+    agy mcp add cloudflare https://mcp.cloudflare.com/mcp
+fi
+
 if ! codex mcp get planetscale &>/dev/null; then
   codex mcp add planetscale --url https://mcp.pscale.dev/mcp/planetscale
+fi
+
+if ! agy_has_mcp planetscale; then
+  quietly "Adding PlanetScale MCP server to Antigravity" \
+    agy mcp add planetscale https://mcp.pscale.dev/mcp/planetscale
 fi
 
 # Whether Claude Code has a user-scoped MCP server. Reading ~/.claude.json is
@@ -319,12 +339,12 @@ claude_has_mcp() {
   plutil -extract "mcpServers.$1" json -o /dev/null "$HOME/.claude.json" 2>/dev/null
 }
 
-# Add Honeybadger's hosted MCP server to Claude Code and Codex. It signs in with
-# OAuth, so no API token is stored here. Each sign-in grants a single
-# Honeybadger account (and all of its projects), so there is one server per
-# account; pick the matching account when each sign-in asks. Claude Code signs
-# in from /mcp on first use; Codex opens the browser sign-in when the server is
-# added, so that runs visibly.
+# Add Honeybadger's hosted MCP server to Claude Code, Codex, and Antigravity.
+# It signs in with OAuth, so no API token is stored here. Each sign-in grants a
+# single Honeybadger account (and all of its projects), so there is one server
+# per account; pick the matching account when each sign-in asks. Claude Code
+# and Antigravity sign in on first use; Codex opens the browser sign-in when
+# the server is added, so that runs visibly.
 honeybadger_mcp_url="https://mcp.honeybadger.io/mcp"
 
 for account in boxout nunes verygood; do
@@ -339,11 +359,16 @@ for account in boxout nunes verygood; do
     echo "Sign in to Honeybadger for Codex's $server server"
     codex mcp add "$server" --url "$honeybadger_mcp_url"
   fi
+
+  if ! agy_has_mcp "$server"; then
+    quietly "Adding Honeybadger MCP server $server to Antigravity" \
+      agy mcp add "$server" "$honeybadger_mcp_url"
+  fi
 done
 
-# Add Help Scout's hosted MCP server to Claude Code and Codex. It signs in with
-# OAuth as the current Help Scout user and is read-only, so no API token is
-# stored here. As with Honeybadger, Codex's sign-in runs visibly.
+# Add Help Scout's hosted MCP server to Claude Code, Codex, and Antigravity. It
+# signs in with OAuth as the current Help Scout user and is read-only, so no
+# API token is stored here. As with Honeybadger, Codex's sign-in runs visibly.
 helpscout_mcp_url="https://mcp.helpscout.net/mcp"
 
 if ! claude_has_mcp helpscout; then
@@ -356,11 +381,17 @@ if ! codex mcp get helpscout &>/dev/null; then
   codex mcp add helpscout --url "$helpscout_mcp_url"
 fi
 
-# Add Userlist's hosted MCP server to Claude Code and Codex, for newsletters and
-# broadcasts. It signs in with OAuth, so no API token is stored here. Each
-# sign-in grants a single Userlist project, so there is one server per project;
-# pick the matching project when each sign-in asks. As with Honeybadger, Codex's
-# sign-in runs visibly. The single userlist server from before is removed first.
+if ! agy_has_mcp helpscout; then
+  quietly "Adding Help Scout MCP server to Antigravity" \
+    agy mcp add helpscout "$helpscout_mcp_url"
+fi
+
+# Add Userlist's hosted MCP server to Claude Code, Codex, and Antigravity, for
+# newsletters and broadcasts. It signs in with OAuth, so no API token is stored
+# here. Each sign-in grants a single Userlist project, so there is one server
+# per project; pick the matching project when each sign-in asks. As with
+# Honeybadger, Codex's sign-in runs visibly. The single userlist server from
+# before is removed first.
 userlist_mcp_url="https://mcp.userlist.com"
 
 if claude_has_mcp userlist; then
@@ -384,12 +415,17 @@ for project in speakerdeck flippercloud fireside; do
     echo "Sign in to Userlist for Codex's $server server"
     codex mcp add "$server" --url "$userlist_mcp_url"
   fi
+
+  if ! agy_has_mcp "$server"; then
+    quietly "Adding Userlist MCP server $server to Antigravity" \
+      agy mcp add "$server" "$userlist_mcp_url"
+  fi
 done
 
-# Add Flare's hosted MCP server to Claude Code and Codex. It signs in with OAuth,
-# so no API token is stored here. It replaces the local flare-cli stdio server
-# that was set up by hand before, so remove that first. As with Help Scout,
-# Codex's sign-in runs visibly.
+# Add Flare's hosted MCP server to Claude Code, Codex, and Antigravity. It
+# signs in with OAuth, so no API token is stored here. It replaces the local
+# flare-cli stdio server that was set up by hand before, so remove that first.
+# As with Help Scout, Codex's sign-in runs visibly.
 flare_mcp_url="https://flare.am/mcp"
 
 if plutil -extract mcpServers.flare.command raw -o - "$HOME/.claude.json" 2>/dev/null | grep -q flare-cli; then
@@ -409,6 +445,11 @@ fi
 if ! codex mcp get flare &>/dev/null; then
   echo "Sign in to Flare for Codex's flare server"
   codex mcp add flare --url "$flare_mcp_url"
+fi
+
+if ! agy_has_mcp flare; then
+  quietly "Adding Flare MCP server to Antigravity" \
+    agy mcp add flare "$flare_mcp_url"
 fi
 
 # Add a hosted MCP server that has no OAuth and takes an API token as a bearer
@@ -431,6 +472,9 @@ find_token() {
   local title="$1" item="$2" env_var="$3" hint="$4"
 
   token=$(security find-generic-password -s "$item" -a "$USER" -w 2>/dev/null || true)
+  if [ -n "$token" ]; then
+    return 0
+  fi
 
   if [ -z "$token" ] && [ -n "${!env_var}" ]; then
     token="${!env_var}"
@@ -463,10 +507,43 @@ add_codex_token_mcp() {
     "$server" "$url" "$token" >> "$codex_config"
 }
 
+# Write a bearer-token MCP server directly into ~/.gemini/config/mcp_config.json
+# so the token never appears in process arguments.
+add_agy_token_mcp() {
+  local server="$1" url="$2" token="$3"
+  local config_dir token_file tmp_config
+
+  config_dir=$(dirname "$agy_mcp_config")
+  mkdir -p "$config_dir"
+  token_file=$(mktemp "$config_dir/.mcp_token.XXXXXX")
+  tmp_config=$(mktemp "$config_dir/.mcp_config.XXXXXX")
+  chmod 600 "$token_file" "$tmp_config"
+  printf '%s' "$token" > "$token_file"
+
+  if [ -s "$agy_mcp_config" ]; then
+    if ! jq --arg server "$server" --arg url "$url" --rawfile token "$token_file" \
+      '.mcpServers = ((.mcpServers // {}) + {($server): {disabled: false, serverUrl: $url, headers: {Authorization: ("Bearer " + $token)}}})' \
+      "$agy_mcp_config" > "$tmp_config"; then
+      rm -f "$token_file" "$tmp_config"
+      return 1
+    fi
+  else
+    if ! jq -n --arg server "$server" --arg url "$url" --rawfile token "$token_file" \
+      '{mcpServers: {($server): {disabled: false, serverUrl: $url, headers: {Authorization: ("Bearer " + $token)}}}}' \
+      > "$tmp_config"; then
+      rm -f "$token_file" "$tmp_config"
+      return 1
+    fi
+  fi
+
+  rm -f "$token_file"
+  mv "$tmp_config" "$agy_mcp_config"
+}
+
 add_token_mcp() {
   local server="$1" title="$2" url="$3" item="$4" env_var="$5" hint="$6" token
 
-  if claude_has_mcp "$server" && codex_has_mcp "$server"; then
+  if claude_has_mcp "$server" && codex_has_mcp "$server" && agy_has_mcp "$server"; then
     return
   fi
 
@@ -480,6 +557,10 @@ add_token_mcp() {
 
   if ! codex_has_mcp "$server"; then
     add_codex_token_mcp "$server" "$url" "$token"
+  fi
+
+  if ! agy_has_mcp "$server"; then
+    add_agy_token_mcp "$server" "$url" "$token"
   fi
 }
 
@@ -498,11 +579,11 @@ add_token_mcp boxout "Box Out" https://boxoutsports.com/mcp \
 add_token_mcp flipper-cloud "Flipper Cloud" https://www.flippercloud.io/mcp \
   flipper-cloud-api-key FLIPPER_CLOUD_API_KEY "the API key from Connect an assistant in Flipper Cloud"
 
-# Add Ahrefs' hosted MCP server to Claude Code and Codex. Claude Code signs in
-# with OAuth from /mcp on first use. Codex refuses Ahrefs' OAuth because its
-# sign-in page is on a different host than its authorization server, so Codex
-# takes an Ahrefs MCP key (not an API v3 key) as a bearer header instead, kept
-# in the Keychain like the Jelly and Fireside tokens.
+# Add Ahrefs' hosted MCP server to Claude Code, Codex, and Antigravity. Claude
+# Code signs in with OAuth from /mcp on first use. Codex refuses Ahrefs' OAuth
+# because its sign-in page is on a different host than its authorization server,
+# so Codex and Antigravity take an Ahrefs MCP key (not an API v3 key) as a
+# bearer header instead, kept in the Keychain like the Jelly and Fireside tokens.
 ahrefs_mcp_url="https://api.ahrefs.com/mcp/mcp"
 
 if ! claude_has_mcp ahrefs; then
@@ -510,9 +591,15 @@ if ! claude_has_mcp ahrefs; then
     claude mcp add --scope user --transport http ahrefs "$ahrefs_mcp_url"
 fi
 
-if ! codex_has_mcp ahrefs && find_token Ahrefs ahrefs-mcp-key AHREFS_MCP_KEY \
+if { ! codex_has_mcp ahrefs || ! agy_has_mcp ahrefs; } && find_token Ahrefs ahrefs-mcp-key AHREFS_MCP_KEY \
     "an MCP key from Ahrefs, not an API v3 key"; then
-  add_codex_token_mcp ahrefs "$ahrefs_mcp_url" "$token"
+  if ! codex_has_mcp ahrefs; then
+    add_codex_token_mcp ahrefs "$ahrefs_mcp_url" "$token"
+  fi
+
+  if ! agy_has_mcp ahrefs; then
+    add_agy_token_mcp ahrefs "$ahrefs_mcp_url" "$token"
+  fi
 fi
 
 # Add linode-cli profiles for each Linode account to ~/.config/linode-cli, with
@@ -559,7 +646,7 @@ if [ ! -x "$HOME/.local/bin/mise" ]; then
   quietly_sh "Installing mise" "curl -fsSL https://mise.run | sh"
 fi
 
-# Install gstack for Claude Code and Codex
+# Install gstack for Claude Code, Codex, and Antigravity
 gstack_dir="$HOME/.claude/skills/gstack"
 if [ ! -e "$gstack_dir" ]; then
   mkdir -p "$HOME/.claude/skills"
@@ -589,6 +676,12 @@ if [ ! -x "$HOME/.codex/skills/gstack/bin/gstack-claude-code" ] ||
   [ ! -f "$HOME/.codex/skills/gstack-qa/SKILL.md" ] ||
   [ ! -f "$HOME/.codex/skills/gstack-claude-code/SKILL.md" ]; then
   quietly_sh "Setting up gstack for Codex" "cd '$gstack_dir' && ./setup --host codex"
+fi
+
+if [ ! -x "$HOME/.gemini/antigravity-cli/skills/gstack/bin/gstack-claude-code" ] ||
+  [ ! -f "$HOME/.gemini/antigravity-cli/skills/gstack-qa/SKILL.md" ] ||
+  [ ! -f "$HOME/.gemini/antigravity-cli/skills/gstack-claude-code/SKILL.md" ]; then
+  quietly_sh "Setting up gstack for Antigravity" "cd '$gstack_dir' && ./setup --host agy"
 fi
 
 # Install oh my zsh. Unattended, so it neither changes the login shell nor
@@ -653,6 +746,7 @@ for file in *; do
 done
 
 symlink_config "$PWD/codex/AGENTS.md" "$HOME/.codex/AGENTS.md" "codex-AGENTS.md"
+symlink_config "$PWD/codex/AGENTS.md" "$HOME/.gemini/config/AGENTS.md" "gemini-AGENTS.md"
 
 # Put my commands (dotfiles, dev-log) on PATH from anywhere, and remove links
 # to commands that were deleted from bin/.
@@ -692,16 +786,35 @@ symlink_config "$PWD/claude/rules/pstack-external-seats.md" "$HOME/.claude/rules
 # live here; MCP sign-ins are OAuth and kept elsewhere.
 symlink_config "$PWD/claude/settings.json" "$HOME/.claude/settings.json" "claude-settings.json"
 
-# Link my own skills into Claude Code and Codex.
+# Link my own skills into Claude Code, Codex, and Antigravity.
 for skill_dir in "$PWD"/skills/nunebot-*/; do
   skill=$(basename "$skill_dir")
   symlink_config "$PWD/skills/$skill" "$HOME/.claude/skills/$skill" "claude-skills-$skill"
   symlink_config "$PWD/skills/$skill" "$HOME/.agents/skills/$skill" "agents-skills-$skill"
+  symlink_config "$PWD/skills/$skill" "$HOME/.gemini/config/skills/$skill" "gemini-skills-$skill"
 done
 
 # Claude Code has /simplify built in and a personal skill would replace it, so
-# only Codex gets this one.
+# only Codex and Antigravity get this one.
 symlink_config "$PWD/skills/simplify" "$HOME/.agents/skills/simplify" "agents-skills-simplify"
+symlink_config "$PWD/skills/simplify" "$HOME/.gemini/config/skills/simplify" "gemini-skills-simplify"
+
+# T3 Code symlinks its Antigravity skills dir to ~/.gemini/config/skills, while
+# gstack --host agy links into ~/.gemini/antigravity-cli/skills. Link gstack's
+# agy skills into ~/.gemini/config/skills too so both agy and T3 Code see them.
+for skill_link in "$HOME"/.gemini/config/skills/gstack-*; do
+  if [ -L "$skill_link" ] && [ ! -e "$skill_link" ]; then
+    case "$(readlink "$skill_link")" in
+      "$gstack_dir/.agy/skills"/*) rm "$skill_link" ;;
+    esac
+  fi
+done
+
+for skill_dir in "$gstack_dir"/.agy/skills/gstack-*/; do
+  [ -f "$skill_dir/SKILL.md" ] || continue
+  skill=$(basename "$skill_dir")
+  symlink_config "$gstack_dir/.agy/skills/$skill" "$HOME/.gemini/config/skills/$skill" "gemini-skills-$skill"
+done
 
 # T3 Code replaces its settings and keybindings files when saving, which breaks
 # symlinks, so copy them in instead. Setup keeps a copy of what it installed, so
@@ -731,8 +844,9 @@ for t3_settings in settings client-settings keybindings; do
   cp "$t3_source" "$t3_installed"
 done
 
-# Install Cloudflare's security-audit skill for Claude Code and Codex. The repo
-# keeps the skill in a subfolder, so clone it once and link that folder in.
+# Install Cloudflare's security-audit skill for Claude Code, Codex, and
+# Antigravity. The repo keeps the skill in a subfolder, so clone it once and
+# link that folder in.
 security_audit_dir="$HOME/.local/share/security-audit-skill"
 if [ ! -d "$security_audit_dir/.git" ]; then
   mkdir -p "$(dirname "$security_audit_dir")"
@@ -742,10 +856,11 @@ fi
 
 symlink_config "$security_audit_dir/skills/security-audit" "$HOME/.claude/skills/security-audit" "claude-skills-security-audit"
 symlink_config "$security_audit_dir/skills/security-audit" "$HOME/.codex/skills/security-audit" "codex-skills-security-audit"
+symlink_config "$security_audit_dir/skills/security-audit" "$HOME/.gemini/config/skills/security-audit" "gemini-skills-security-audit"
 
 # Install Jason Cohen's asb skills (positioning, ideal customer, customer
-# interviews) for Claude Code and Codex. Clone once, pull on later runs, and
-# link each asb-* folder in. Being offline only skips the update.
+# interviews) for Claude Code, Codex, and Antigravity. Clone once, pull on
+# later runs, and link each asb-* folder in. Being offline only skips the update.
 asb_skills_dir="$HOME/.local/share/asb-skills"
 if [ ! -d "$asb_skills_dir/.git" ]; then
   mkdir -p "$(dirname "$asb_skills_dir")"
@@ -756,7 +871,7 @@ elif ! git -C "$asb_skills_dir" pull --ff-only --quiet >/dev/null 2>&1 </dev/nul
 fi
 
 # Remove links to asb skills that were deleted upstream.
-for skill_link in "$HOME"/.claude/skills/asb-* "$HOME"/.agents/skills/asb-*; do
+for skill_link in "$HOME"/.claude/skills/asb-* "$HOME"/.agents/skills/asb-* "$HOME"/.gemini/config/skills/asb-*; do
   if [ -L "$skill_link" ] && [ ! -e "$skill_link" ]; then
     case "$(readlink "$skill_link")" in
       "$asb_skills_dir"/*) rm "$skill_link" ;;
@@ -768,7 +883,58 @@ for skill_dir in "$asb_skills_dir"/.claude/skills/asb-*/; do
   skill=$(basename "$skill_dir")
   symlink_config "$asb_skills_dir/.claude/skills/$skill" "$HOME/.claude/skills/$skill" "claude-skills-$skill"
   symlink_config "$asb_skills_dir/.claude/skills/$skill" "$HOME/.agents/skills/$skill" "agents-skills-$skill"
+  symlink_config "$asb_skills_dir/.claude/skills/$skill" "$HOME/.gemini/config/skills/$skill" "gemini-skills-$skill"
 done
+
+# Install Matt Pocock's skills for Antigravity. Claude Code and Codex install
+# them as plugins above, while T3 Code's Antigravity provider only reads
+# ~/.gemini/config/skills, so clone the repo once, pull updates, and link the
+# published skills listed in its plugin manifest. Being offline skips the update.
+mattpocock_skills_dir="$HOME/.local/share/mattpocock-skills"
+if [ ! -d "$mattpocock_skills_dir/.git" ]; then
+  mkdir -p "$(dirname "$mattpocock_skills_dir")"
+  quietly "Cloning Matt Pocock's skills" \
+    git clone --single-branch --depth 1 https://github.com/mattpocock/skills.git "$mattpocock_skills_dir"
+elif ! git -C "$mattpocock_skills_dir" pull --ff-only --quiet >/dev/null 2>&1 </dev/null; then
+  echo "Couldn't update Matt Pocock's skills; run git pull in $mattpocock_skills_dir later."
+fi
+
+mattpocock_manifest="$mattpocock_skills_dir/.claude-plugin/plugin.json"
+mattpocock_skills=$(jq -er '.skills[]' "$mattpocock_manifest")
+
+mattpocock_expected=""
+while IFS= read -r skill_rel; do
+  [ -n "$skill_rel" ] || continue
+  skill_path="$mattpocock_skills_dir/${skill_rel#./}"
+  skill_path="${skill_path%/}"
+  [ -f "$skill_path/SKILL.md" ] || continue
+  mattpocock_expected+="${skill_path}"$'\n'
+done <<< "$mattpocock_skills"
+
+if [ -z "$mattpocock_expected" ]; then
+  trap - ERR
+  echo "✗ No valid skills found in $mattpocock_manifest" >&2
+  exit 1
+fi
+
+for skill_link in "$HOME"/.gemini/config/skills/*; do
+  if [ -L "$skill_link" ]; then
+    skill_target=$(readlink "$skill_link")
+    case "$skill_target" in
+      "$mattpocock_skills_dir"/*)
+        if ! grep -qxF -- "$skill_target" <<< "$mattpocock_expected"; then
+          rm "$skill_link"
+        fi
+        ;;
+    esac
+  fi
+done
+
+while IFS= read -r skill_path; do
+  [ -n "$skill_path" ] || continue
+  skill=$(basename "$skill_path")
+  symlink_config "$skill_path" "$HOME/.gemini/config/skills/$skill" "gemini-skills-$skill"
+done <<< "$mattpocock_expected"
 
 # Global tool versions live in the mise config above. A leftover asdf-style
 # ~/.tool-versions would override them, so move it to the backup.
@@ -817,11 +983,26 @@ else
   rm -f "$preferred_mic_plist_temp"
 fi
 
-# Install marketing skills for Claude Code
+# Install marketing skills for Claude Code, Codex, and Antigravity
 if [ ! -d ~/.claude/skills/marketing ]; then
   quietly "Installing marketing skills for Claude Code" \
     git clone https://github.com/coreyhaines31/marketingskills.git ~/.claude/skills/marketing
 fi
+
+for skill_link in "$HOME"/.agents/skills/* "$HOME"/.gemini/config/skills/*; do
+  if [ -L "$skill_link" ] && [ ! -e "$skill_link" ]; then
+    case "$(readlink "$skill_link")" in
+      "$HOME/.claude/skills/marketing/skills"/*) rm "$skill_link" ;;
+    esac
+  fi
+done
+
+for skill_dir in "$HOME"/.claude/skills/marketing/skills/*/; do
+  [ -f "$skill_dir/SKILL.md" ] || continue
+  skill=$(basename "$skill_dir")
+  symlink_config "$HOME/.claude/skills/marketing/skills/$skill" "$HOME/.agents/skills/$skill" "agents-skills-$skill"
+  symlink_config "$HOME/.claude/skills/marketing/skills/$skill" "$HOME/.gemini/config/skills/$skill" "gemini-skills-$skill"
+done
 
 # Install Agent Safehouse
 if [ ! -f ~/.local/bin/safehouse ]; then
@@ -841,6 +1022,10 @@ fi
 if ! command -v workspace &>/dev/null; then
   quietly_sh "Installing Workspace" \
     "curl -fsSL https://raw.githubusercontent.com/jnunemaker/workspace/main/install.sh | bash"
+fi
+
+if [ -f "$HOME/.workspace/skills/workspace/SKILL.md" ]; then
+  symlink_config "$HOME/.workspace/skills/workspace" "$HOME/.gemini/config/skills/workspace" "gemini-skills-workspace"
 fi
 
 if [ ! -d ~/.keyboard ]; then
