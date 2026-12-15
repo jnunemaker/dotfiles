@@ -17,6 +17,7 @@
     "worktreeOnMerge": true,
     "logsAfterDays": 14
   },
+  "requireConnectDeviceApproval": true,
   "defaultAutoPull": true,
   "defaultModelSelection": {
     "instanceId": "claudeAgent",
@@ -41,7 +42,13 @@
   "githubStarPromptDismissed": true,
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
-  "promptSuggestionsEnabled": true,
+  "disabledAgentMcpServers": [
+    "plugin:design:figma",
+    "plugin:design:linear",
+    "plugin:design:atlassian",
+    "plugin:design:notion",
+    "plugin:design:intercom"
+  ],
   "sidebarAutoSettleOnMerge": false,
   "defaultThreadEnvMode": "worktree",
   "addProjectBaseDirectory": "~/github",
