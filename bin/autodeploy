@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Signs off the head of main for each Kamal app that isn't signed off yet by
+# running its bin/ci in a private clone. The signoff fires the repo's Deploy
+# workflow. launchd runs this every 10 minutes (local.autodeploy).
+#
+#   autodeploy            check every app, run CI where needed
+#   autodeploy --dry-run  say what it would do, run nothing
+#   autodeploy --prepare  update the clones and show their state, run no CI
+#   autodeploy watch      only these apps
+set -uo pipefail
+
+# One Mac does the deploying, so the Air never runs CI twice for the same commit.
+if [[ "$(/usr/sbin/sysctl -n hw.model)" != MacBookPro* ]]; then
+  echo "autodeploy runs only on the MacBook Pro"
+  exit 0
+fi
+
+OWNER=jnunemaker
+APPS=(pitchin preachindex southbendwatchco barn watch)
+ROOT="$HOME/.local/share/autodeploy"
+LOGS="$HOME/Library/Logs/autodeploy"
+# Local files bin/ci needs that git doesn't carry. Never production.key.
+LOCAL_FILES=(.env config/master.key config/credentials/development.key config/credentials/test.key)
+
+export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.workspace/bin:$HOME/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+# Keeps the clones' databases apart from the main checkouts' (where the app supports it).
+export WORKSPACE_DB_SUFFIX=_autodeploy
+
+mode=run
+case "${1:-}" in
+  --dry-run) mode=dry_run; shift ;;
+  --prepare) mode=prepare; shift ;;
+esac
+(($#)) && APPS=("$@")
+
+mkdir -p "$ROOT" "$LOGS"
+if ! mkdir "$ROOT/.lock" 2>/dev/null; then
+  echo "autodeploy is already running ($ROOT/.lock)"
+  exit 0
+fi
+trap 'rmdir "$ROOT/.lock"' EXIT
+
+say() { echo "$(date '+%F %T') $*"; }
+
+notify() {
+  osascript -e "display notification \"$2\" with title \"$1\"" >/dev/null 2>&1 || true
+}
+
+signoff_state() {
+  gh api "repos/$OWNER/$1/commits/$2/status" \
+    --jq '[.statuses[] | select(.context == "signoff")][0].state // "none"'
+}
+
+prepare_clone() {
+  local app=$1 dir=$2 src="$HOME/github/$1"
+  if [[ ! -d "$dir/.git" ]]; then
+    git clone -q "https://github.com/$OWNER/$app.git" "$dir" || return 1
+  fi
+  git -C "$dir" fetch -q origin main || return 1
+  git -C "$dir" checkout -q -B main origin/main || return 1
+  git -C "$dir" reset -q --hard origin/main
+  git -C "$dir" clean -qfd
+  for f in "${LOCAL_FILES[@]}"; do
+    if [[ -e "$src/$f" && ! -e "$dir/$f" ]] && git -C "$dir" check-ignore -q "$f"; then
+      ln -s "$src/$f" "$dir/$f"
+    fi
+  done
+}
+
+# A node that mise just installed has no yarn until corepack makes one.
+ensure_yarn() {
+  if [[ -f package.json ]] && ! mise which yarn >/dev/null 2>&1; then
+    corepack enable && mise reshim
+  fi
+}
+
+run_app() {
+  local app=$1 dir="$ROOT/$1" failed="$ROOT/$1.failed" sha state
+
+  if [[ $mode == prepare ]]; then
+    prepare_clone "$app" "$dir" >/dev/null 2>&1 || { say "$app: couldn't update the clone"; return; }
+    say "$app: clone at $(git -C "$dir" rev-parse --short HEAD), uncommitted: [$(git -C "$dir" status --porcelain | tr '\n' ' ')]"
+    return
+  fi
+
+  sha=$(gh api "repos/$OWNER/$app/commits/main" --jq .sha) || { say "$app: can't read main"; return; }
+  state=$(signoff_state "$app" "$sha") || { say "$app: can't read status"; return; }
+
+  if [[ "$state" == success ]]; then
+    say "$app: ${sha:0:7} already signed off"
+    return
+  fi
+  if [[ -f "$failed" && "$(cat "$failed")" == "$sha" ]]; then
+    say "$app: ${sha:0:7} failed CI before; waiting for a new commit (log: $LOGS/$app.log)"
+    return
+  fi
+  if [[ $mode == dry_run ]]; then
+    say "$app: ${sha:0:7} needs CI (signoff: $state); would run bin/ci"
+    return
+  fi
+
+  say "$app: ${sha:0:7} running bin/ci"
+  if ! prepare_clone "$app" "$dir" >"$LOGS/$app.log" 2>&1; then
+    say "$app: couldn't update the clone (log: $LOGS/$app.log)"
+    notify "autodeploy: $app" "Couldn't update the clone. See $LOGS/$app.log"
+    return
+  fi
+  if [[ "$(git -C "$dir" rev-parse HEAD)" != "$sha" ]]; then
+    say "$app: main moved while fetching; next run picks it up"
+    return
+  fi
+
+  (cd "$dir" && mise install -q && ensure_yarn && bin/ci) >>"$LOGS/$app.log" 2>&1
+
+  if [[ "$(signoff_state "$app" "$sha")" == success ]]; then
+    rm -f "$failed"
+    say "$app: ${sha:0:7} signed off; Deploy workflow starting"
+    notify "autodeploy: $app" "${sha:0:7} passed CI and is deploying"
+  else
+    echo "$sha" >"$failed"
+    say "$app: ${sha:0:7} CI failed (log: $LOGS/$app.log)"
+    notify "autodeploy: $app" "CI failed on ${sha:0:7}. See $LOGS/$app.log"
+  fi
+}
+
+for app in "${APPS[@]}"; do
+  run_app "$app"
+done
