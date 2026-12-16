@@ -73,7 +73,7 @@ Answer both from the final code, for someone who hasn't read it:
 
 Review the branch's diff for security problems: auth and permission checks, injection, secrets, unsafe input handling, and data exposure.
 
-- **In Claude Code:** the `security-review` skill.
+- **In Claude Code:** the `security-review` skill, run inside a general-purpose subagent with `run_in_background: false`, never by calling the skill yourself. That skill ends by making its report your whole final reply, which ends the turn and stops the review. Tell the subagent to run the skill against this branch and return its findings. Then carry on with the rest of this step.
 - **In Codex:** the `security-audit` skill, asked for a focused review of `git diff origin/<base>...HEAD` only, not a full audit.
 - **Light:** skip the skill. Read the diff yourself once against that list, and look only at code the diff touches.
 
