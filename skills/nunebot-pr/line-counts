@@ -18,7 +18,7 @@ KINDS = {
 }.freeze
 
 GENERATED = %r{
-  (\A|/)(Gemfile\.lock|yarn\.lock|package-lock\.json|pnpm-lock\.yaml|bun\.lockb?|go\.sum|Cargo\.lock|poetry\.lock|composer\.lock)\z |
+  (\A|/)(Gemfile(\.next)?\.lock|yarn\.lock|package-lock\.json|pnpm-lock\.yaml|bun\.lockb?|go\.sum|Cargo\.lock|poetry\.lock|composer\.lock)\z |
   (\A|/)db/([a-z_]+_)?(schema\.rb|structure\.sql)\z |
   (\A|/)(vendor|node_modules|\.yarn)/ | (\A|/)\.pnp\.[a-z]+\z |
   \.min\.(js|css)\z | \.map\z | \.snap\z |
@@ -34,7 +34,7 @@ ASSETS = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|mov|webm|mp3|wav|woff2?|ttf|otf
 CONFIG = %r{
   (\A|/)(\.github|\.circleci|\.buildkite|\.devcontainer|bin|script|scripts)/ |
   (\A|/)(Gemfile|Rakefile|Procfile[^/]*|Dockerfile[^/]*|Makefile|Brewfile|Caddyfile|[^/]+\.gemspec|package\.json|tsconfig[^/]*\.json|go\.mod|Cargo\.toml|pyproject\.toml)\z |
-  \.(ya?ml|toml|ini|json|env[^/]*|example|sample|lock)\z |
+  \.(ya?ml|toml|ini|json|env[^/]*|example|sample|lock|sh|bash)\z |
   (\A|/)\.[^/]+\z |
   (\A|/)[^/]*\.config\.[a-z]+\z
 }x
