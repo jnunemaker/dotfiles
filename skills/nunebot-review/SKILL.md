@@ -7,11 +7,11 @@ description: Run my full review loop on the current branch (simplify, QA, cross-
 
 Take the change on the current branch from written to proven, and leave a ledger for `nunebot-pr`.
 
-This is a checklist. A nested skill returning does not end your turn: when one finishes, even with its own report or status block, go straight to the next step. You are done only after step 9.
+This is a checklist. A nested skill returning does not end your turn: when one finishes, even with its own report or status block, go straight to the next step. You are done only after step 8.
 
 If the arguments include `unattended`, nobody is watching. When a skill stops to ask a question, take its recommended option and record the choice in the ledger. Otherwise ask me.
 
-If the arguments include `light`, skip QA (step 3), make security a quick pass (step 7), and in step 8 run only the focused tests and lint.
+If the arguments include `light`, skip QA (step 3), make security a quick pass (step 6), and in step 7 run only the focused tests and lint.
 
 Never run `git stash` (it's shared across worktrees), and never touch the default branch. The repo's `AGENTS.md` or `CLAUDE.md` wins over anything here.
 
@@ -33,30 +33,11 @@ Use the `qa` skill to actually use the thing and fix what's really broken. Commi
 
 ## 4. Review by the other model
 
-The other model reviews, so the author never grades its own work.
+Use the `nunebot-crosscheck` skill, passing along `unattended` if my arguments include it. The other model reviews the whole change, then only the fixes, for at most 3 rounds.
 
-- **In Claude Code:** the `codex` skill, as `/codex review`.
-- **In Codex:** the `claude-code` skill, as `$claude-code review`.
+Copy its report into the ledger, including the rounds left: later steps use them. On `GAVE_UP` or `BLOCKED`, record the open findings and go to step 8 with that status.
 
-In Codex, run every Claude Code call with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` set. Codex's sandbox only lets Claude reach Anthropic, and a blocked telemetry request fails the whole call.
-
-Decide on each finding: fix it if it's legitimate, reject it with a reason if it isn't. If nothing is legitimate, go to step 6.
-
-## 5. Loop on the fixes only
-
-Do at most 3 rounds of:
-
-1. Commit the fixes as one commit, rerun the focused tests, and note its SHA.
-2. Have the other model review only that commit, never the whole change again.
-   - **In Claude Code:** `codex review --commit <sha>`. Run it in the foreground and keep only its final message; run in the background, its output is lost.
-   - **In Codex:** not `$claude-code review`, which always sends the whole branch. Write a temporary prompt file outside the repo asking for a review of this diff only, with findings labelled `[P1]`, `[P2]`, `[P3]` or `NO_FINDINGS`, followed by the output of `git show <sha>`. Then run `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 ~/.codex/skills/gstack/bin/gstack-claude-code --user-invoked --cwd "$(git rev-parse --show-toplevel)" --access none --timeout-ms 600000 < <prompt-file>` and read `result` from the JSON it prints. If it fails, the review didn't happen, so the status is `BLOCKED`.
-3. Decide on each finding as in step 4. If nothing is legitimate, go to step 6.
-
-If a fix round makes the change bigger instead of smaller, shrink it: drop the part that keeps drawing findings rather than patching it again.
-
-If the third review still has legitimate findings, stop. Commit nothing else, record the open findings, and go to step 9 with status `GAVE_UP`. Chasing zero findings is how small changes turn into 3,000 line PRs.
-
-## 6. Performance and compatibility
+## 5. Performance and compatibility
 
 Answer both from the final code, for someone who hasn't read it:
 
@@ -69,7 +50,7 @@ Answer both from the final code, for someone who hasn't read it:
   - **Measure claims:** anything that claims to be faster or cheaper needs before and after numbers, using `benchmark-ips` for library code. "No runtime impact" is a fine answer when it's true.
 - **Compatibility:** is it mostly additive, checking more without breaking anything existing and legitimate? Name who or what could break, including stored data and API callers.
 
-## 7. Security
+## 6. Security
 
 Review the branch's diff for security problems: auth and permission checks, injection, secrets, unsafe input handling, and data exposure.
 
@@ -77,9 +58,9 @@ Review the branch's diff for security problems: auth and permission checks, inje
 - **In Codex:** the `security-audit` skill, asked for a focused review of `git diff origin/<base>...HEAD` only, not a full audit.
 - **Light:** skip the skill. Read the diff yourself once against that list, and look only at code the diff touches.
 
-Decide on each finding as in step 4. A fix gets its own commit and a review as in step 5, using any rounds left. If none are left, the status is `GAVE_UP`. "No security findings" is a fine answer when it's true.
+Fix each finding that's legitimate and reject the rest with a reason. A fix gets its own commit and `nunebot-crosscheck commit <sha> rounds <rounds left>`. If no rounds are left, the status is `GAVE_UP`. "No security findings" is a fine answer when it's true.
 
-## 8. Prove it
+## 7. Prove it
 
 On the final branch, gather every one of these that applies. Keep the actual output, not a description of it.
 
@@ -90,11 +71,11 @@ On the final branch, gather every one of these that applies. Keep the actual out
 - **Proven unused:** for removals, the searches and signals showing nothing references the code, plus the line count removed.
 - **Measured:** before and after numbers for anything claiming to improve speed, cost, errors, or query load.
 
-A fix made while proving gets its own commit and a review as in step 5, using any rounds left. If none are left, the status is `GAVE_UP`.
+A fix made while proving gets its own commit and `nunebot-crosscheck commit <sha> rounds <rounds left>`. If no rounds are left, the status is `GAVE_UP`.
 
 If you can't produce the proof, fix the change until you can. If that's not possible, the status is `BLOCKED`, with what you tried and everything you did prove.
 
-## 9. Finish the ledger and report
+## 8. Finish the ledger and report
 
 Write the ledger in this shape, leaving out anything that doesn't apply:
 

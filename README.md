@@ -60,10 +60,12 @@ My own skills live in `skills/`, and setup links them into Claude Code
 (`~/.claude/skills`), Codex (`~/.agents/skills`), and Antigravity
 (`~/.gemini/config/skills`):
 
-- `nunebot-review` runs simplify, QA, a review by the other model, up to three
-  rounds of reviewing only the fixes, then performance, compatibility, security,
-  and proof. Pass `light` to skip QA and most proof and do a quick
-  security pass, and `unattended` when nobody is watching.
+- `nunebot-crosscheck` has the other model review the branch (Codex in Claude
+  Code, Claude in Codex), fixes what's legitimate, then has it review only the
+  fixes, up to three rounds. Pass `commit <sha>` to start from one commit.
+- `nunebot-review` runs simplify, QA, `nunebot-crosscheck`, then performance,
+  compatibility, security, and proof. Pass `light` to skip QA and most proof and
+  do a quick security pass, and `unattended` when nobody is watching.
 - `nunebot-shepherd` runs `nunebot-review` then `nunebot-pr`, taking a branch
   to a pull request ready to merge. It passes `light` and `unattended` through.
 - `nunebot-pr` commits what's left, pushes, and creates or updates the pull

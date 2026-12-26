@@ -26,7 +26,7 @@ My usual path is: build, `nunebot-review`, `nunebot-pr` (`nunebot-shepherd` runs
 
 When the next step is merging, check it's really ready: mergeable, CI green, no unresolved review threads, no unchecked `## John: before merge` items, every commit reviewed or named as unreviewed, and a PR body that covers every commit. An out-of-date body is a blocker, fixed by rerunning `/nunebot-pr`.
 
-If a review ran and only later commits weren't reviewed, the next step is reviewing just those commits (`codex review --commit <sha>` in Claude Code, or the `nunebot-review` step 5 prompt in Codex), not a full `/nunebot-review`. Suggest the full review only when those commits change behavior that no earlier review covered.
+If a review ran and only later commits weren't reviewed, the next step is reviewing just those commits (`/nunebot-crosscheck commit <sha>` for each), not a full `/nunebot-review`. Suggest the full review only when those commits change behavior that no earlier review covered.
 
 ## 3. Find my decisions
 
