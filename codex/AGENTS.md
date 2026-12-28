@@ -9,6 +9,7 @@ All my relevant projects are stored in ~/github. If I mention a project and you 
 - Do not create a branch for read-only reviews, investigations, or status checks.
 - If already on a feature branch, stay on it.
 - Never switch, delete, or overwrite an existing branch without explicit instruction.
+- When you open a PR, run `git push -u origin <branch>` yourself first, then create it. Otherwise T3 Code's `pull_request_create` does the push and stops to ask me about the repo's push hooks. Never skip the hooks with `--no-verify`.
 
 ## How to answer me
 - Be concise. Lead with the answer; I'll ask for more if I want it.
@@ -27,6 +28,7 @@ All my relevant projects are stored in ~/github. If I mention a project and you 
 - Only use a skill when I explicitly name it in the current request.
 - The presence of an applicable installed skill is not permission to use it.
 - When you run a skill, follow its actual method, including any skill it calls (for example, `/qa` tests in a browser). If you can't, or want to deviate, ask first. Never report a substitute as the skill's step; mark a step you skipped as not done.
+- For QA on a local app (localhost, `.localhost` or `.test`) backed by a local dev or test database, sign in through the browser with the repo's seed or fixture accounts (for example the users in `db/seeds.rb` or `test/fixtures`), typing their passwords yourself. Don't ask me to sign in. This covers only those committed test accounts: never type a real account's password, and never sign in to staging or production this way.
 
 ## Ruby Guidelines
 - Don't indent private methods different than public methods unless the file already uses this convention.
